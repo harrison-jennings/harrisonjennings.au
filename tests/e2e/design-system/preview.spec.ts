@@ -161,6 +161,26 @@ test('with reduced motion, specimens are still', async ({ browser }) => {
   await context.close();
 });
 
+test('a screen example is held at a true screen height and scrolls inside itself', async ({
+  page,
+}) => {
+  await page.goto('/components/on-this-page/');
+  const view = views(page).first();
+  await expect(view.locator('.pf-size')).toContainText('desktop 1280 × 800 screen');
+  const iframe = view.locator('iframe');
+  await expect(iframe).toHaveCSS('height', '800px');
+  const frame = iframe.contentFrame();
+  const toc = frame.locator('[data-toc]');
+  const first = toc.locator('a').first();
+  await expect(first).toHaveAttribute('aria-current', 'true');
+  // Scrolled to its end, the column marks a later section, as it does on a post.
+  await frame
+    .locator('body')
+    .evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(first).toHaveAttribute('aria-current', 'false');
+  await expect(toc.locator('a[aria-current="true"]')).toHaveCount(1);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

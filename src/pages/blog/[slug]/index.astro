@@ -3,11 +3,11 @@
 // panel and "keep reading", with "back to top" in the corner. No booking band on blog pages.
 import { getImage } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import Article from '../../../components/blog/Article.astro';
 import AuthorPanel from '../../../components/blog/AuthorPanel.astro';
 import KeepReading from '../../../components/blog/KeepReading.astro';
 import PostEnd from '../../../components/blog/PostEnd.astro';
 import PostHeader from '../../../components/blog/PostHeader.astro';
-import Toc from '../../../components/blog/Toc.astro';
 import ToTop from '../../../components/blog/ToTop.astro';
 import Figures from '../../../components/prose/Figures.astro';
 import YouTube from '../../../components/prose/YouTube.astro';
@@ -81,42 +81,17 @@ const structuredData = [
 >
   <div class="column">
     <PostHeader post={post} readingTime={readingTime} topicPages={topicPages} />
-    <div class:list={['article', { 'article--toc': toc.length > 0 }]}>
-      <div>
-        {toc.length > 0 && <Toc headings={toc} phone />}
-        <div class="prose">
-          <Content components={{ Figures, YouTube }} />
-        </div>
-        <PostEnd post={post} />
-        <AuthorPanel />
+    <Article headings={toc}>
+      <div class="prose">
+        <Content components={{ Figures, YouTube }} />
       </div>
-      {toc.length > 0 && <Toc headings={toc} />}
-    </div>
+      <PostEnd post={post} />
+      <AuthorPanel />
+    </Article>
     <KeepReading posts={keepReading(post, posts)} topicPages={topicPages} />
   </div>
   <ToTop />
 </Base>
-
-<style>
-  .article {
-    max-width: 680px;
-    margin-top: 56px;
-  }
-  .article--toc {
-    display: grid;
-    grid-template-columns: minmax(0, 680px) 240px;
-    justify-content: space-between;
-    gap: 64px;
-    max-width: none;
-  }
-  @media (max-width: 760px) {
-    .article,
-    .article--toc {
-      display: block;
-      margin-top: var(--space-32);
-    }
-  }
-</style>
 
 <script>
   import { bindCopyCode } from '../../../scripts/copy-code';

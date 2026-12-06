@@ -27,11 +27,13 @@ import script from '../../../../../src/scripts/toc.ts?raw';
 
 ## preview
 
-Both forms, from the newest post long enough to have them. A post shows the column on desktop and the panel on phones.
+The newest post long enough to have it, a screen of it at a time: scroll it to see the section being read marked. Desktop shows the column beside the text, phones the panel above it.
 
 <Preview
   title="on this page"
   specimen="/specimens/toc/"
+  size="large"
+  screen
   tabs={[
     { label: 'astro', code: usage(example), lang: 'astro', file: 'src/pages/blog/[slug]/index.astro' },
     { label: 'source', code: source.trim(), lang: 'astro', file: 'src/components/blog/Toc.astro' },

@@ -41,6 +41,7 @@ const ELSEWHERE: Record<string, string> = {
   'src/components/ProjectShot.astro': 'components/built-and-shipped',
   'src/components/Steps.astro': 'the overview, and the rss page in the templates gallery',
   'src/components/ThemeHead.astro': 'components/theme-toggle',
+  'src/components/blog/Article.astro': 'components/on-this-page',
   'src/components/blog/Eyebrow.astro': 'the blog pages in the templates gallery',
   'src/components/blog/PageHead.astro': 'the blog pages in the templates gallery',
   'src/components/blog/PostArchive.astro': 'the blog pages in the templates gallery',

@@ -3,8 +3,11 @@
 // and scaled down to fit when the column is narrower; its height follows what the specimen reports
 // (specimen.ts), capped at 360px until "show full height". Both themes sit side by side, or stack at
 // desktop width; phones don't offer both. The theme follows the page's until the reader picks one here.
+// A screen example (data-screen) is held at a true screen's height instead, and scrolls inside itself.
 
 const CAP = 360;
+/** A screen example's true height at each width: a 390 × 844 phone, a 1280 × 800 laptop. */
+const SCREEN: Record<Width, number> = { '390': 844, '1280': 800, fit: 800 };
 const GAP = 22; // space-22, between the views
 const phone = window.matchMedia('(max-width: 760px)');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,6 +25,8 @@ interface Frame {
   theme: Theme;
   /** The reader chose a theme here, so the page's no longer leads. */
   chosen: boolean;
+  /** Held at a screen's height, scrolling inside itself, rather than at its own. */
+  screen: boolean;
   tall: boolean;
 }
 
@@ -52,6 +57,7 @@ function sizeLabel(f: Frame, theme: string, two: boolean, trueWidth: number): st
   if (f.width === 'fit') return `<b>${two ? theme : 'own size'}</b> as it renders`;
   let name = theme;
   if (!two) name = f.width === '390' ? 'phone' : 'desktop';
+  if (f.screen) return `<b>${name} ${trueWidth} × ${SCREEN[f.width]}</b> screen`;
   return `<b>${name} ${trueWidth}</b> wide`;
 }
 
@@ -81,6 +87,11 @@ function sizeView(f: Frame, theme: 'dark' | 'light', slot: number, two: boolean)
 
   const reported = heights.get(frame);
   if (reported === undefined) return false;
+  if (f.screen) {
+    frame.style.height = `${SCREEN[f.width]}px`;
+    vp.style.height = `${Math.ceil(SCREEN[f.width] * scale)}px`;
+    return false;
+  }
   frame.style.height = `${reported}px`;
   const full = Math.ceil(reported * scale);
   const cut = full > CAP && !f.tall;
@@ -192,6 +203,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-preview]')) {
     width: (root.dataset['start'] as Width | undefined) ?? 'fit',
     theme: pageTheme(),
     chosen: false,
+    screen: 'screen' in root.dataset,
     tall: false,
   };
   previews.push(f);

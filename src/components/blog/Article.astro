@@ -1,0 +1,43 @@
+---
+// A post's text, with "on this page" beside it on desktop and above it on phones, when the post has
+// one. The text, the published line and the author panel go in the slot.
+import type { MarkdownHeading } from 'astro';
+import Toc from './Toc.astro';
+
+interface Props {
+  /** The post's headings for "on this page", from tocHeadings() in src/lib/blog.ts: none, and it's left out. */
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const toc = headings.length > 0;
+---
+
+<div class:list={['article', { 'article--toc': toc }]}>
+  <div>
+    {toc && <Toc headings={headings} phone />}
+    <slot />
+  </div>
+  {toc && <Toc headings={headings} />}
+</div>
+
+<style>
+  .article {
+    max-width: 680px;
+    margin-top: 56px;
+  }
+  .article--toc {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) 240px;
+    justify-content: space-between;
+    gap: 64px;
+    max-width: none;
+  }
+  @media (max-width: 760px) {
+    .article,
+    .article--toc {
+      display: block;
+      margin-top: var(--space-32);
+    }
+  }
+</style>

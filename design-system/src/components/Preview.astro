@@ -29,10 +29,15 @@ interface Props {
   size?: 'small' | 'large';
   /** The width it opens at, if not the size's own (fit for small, desktop for large): the phone menu. */
   start?: 'fit' | '390' | '1280';
+  /**
+   * Shown as a screen, a true phone or desktop height that scrolls, not at its own height: for
+   * examples that answer to the page's scroll ("on this page").
+   */
+  screen?: boolean;
   tabs: Tab[];
 }
 
-const { title, specimen, size = 'small', tabs } = Astro.props;
+const { title, specimen, size = 'small', screen = false, tabs } = Astro.props;
 const start = Astro.props.start ?? (size === 'large' ? '1280' : 'fit');
 const id = `pf-${(specimen ?? title).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
 /** Code longer than this many lines is clipped, with "show all N lines". */
@@ -57,6 +62,7 @@ const panel: ShikiTransformer = {
   data-preview
   data-specimen={specimen}
   data-start={start}
+  data-screen={screen ? '' : undefined}
   data-pagefind-ignore
 >
   {specimen && (
