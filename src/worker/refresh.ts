@@ -10,12 +10,16 @@
  */
 export const REFRESH_CRON = '17 1,14 * * *';
 
-/** Asks Workers Builds for a fresh build of main. */
+/**
+ * Asks Workers Builds for a fresh build of main. A refusal is thrown, so it shows as an error in the
+ * Worker's logs and its heartbeat reports a failure. Only the request is this job's: the build's own
+ * result is Workers Builds'.
+ */
 export async function refreshSite(hook: string, request: typeof fetch = fetch): Promise<void> {
   const res = await request(hook, { method: 'POST' });
   if (!res.ok) {
-    console.error(`[refresh] the Deploy Hook answered ${res.status}`);
-    return;
+    await res.body?.cancel();
+    throw new Error(`the Deploy Hook answered ${res.status}`);
   }
   const body = (await res.json().catch(() => null)) as {
     result?: { build_uuid?: string; already_exists?: boolean };
