@@ -16,3 +16,11 @@ const headings = tocs.find((t) => t.length > 0) ?? [];
   <Toc headings={headings} phone />
   <Toc headings={headings} />
 </div>
+
+<style>
+  /* On a post the column stops a screen high (100vh), above back to top. Here the frame takes its
+     height from what's in it, so a screen high would be nothing: the whole list shows instead. */
+  .column :global(.toc) {
+    max-height: none;
+  }
+</style>
