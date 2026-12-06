@@ -1,18 +1,26 @@
 ---
 import { render } from 'astro:content';
-import Toc from '../../../src/components/blog/Toc.astro';
+import Article from '../../../src/components/blog/Article.astro';
+import ToTop from '../../../src/components/blog/ToTop.astro';
+import Figures from '../../../src/components/prose/Figures.astro';
+import YouTube from '../../../src/components/prose/YouTube.astro';
 import { tocHeadings } from '../../../src/lib/blog';
 import { getPosts } from '../../../src/lib/posts';
 
 // The newest post long enough to have it: three or more sections, and toc not turned off.
-const tocs = await Promise.all(
-  (await getPosts()).map(async (post) => tocHeadings((await render(post)).headings, post.data.toc)),
+const posts = await Promise.all(
+  (await getPosts()).map(async (post) => {
+    const { Content, headings } = await render(post);
+    return { Content, toc: tocHeadings(headings, post.data.toc) };
+  }),
 );
-const headings = tocs.find((t) => t.length > 0) ?? [];
+const { Content, toc } = posts.find((p) => p.toc.length > 0) ?? posts[0] ?? { toc: [] };
 ---
 
-<!-- a post sets both: the column beside the text on desktop, the panel above it on phones -->
+<!-- a post's text, with the column beside it on desktop and the panel above it on phones -->
 <div class="column">
-  <Toc headings={headings} phone />
-  <Toc headings={headings} />
+  <Article headings={toc}>
+    <div class="prose">{Content && <Content components={{ Figures, YouTube }} />}</div>
+  </Article>
 </div>
+<ToTop />
