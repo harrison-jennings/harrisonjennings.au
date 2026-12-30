@@ -74,28 +74,20 @@ test("the home page's search title and description go to search and share previe
   expect(pageName).toBe('harrison jennings');
 });
 
-test('robots.txt welcomes search and AI answers, keeps AI training out, and names the sitemap, in standard syntax', async ({
+test('robots.txt welcomes every crawler and names the sitemap, in standard syntax', async ({
   request,
 }) => {
   const response = await request.get('/robots.txt');
   expect(response.status()).toBe(200);
   const robots = await response.text();
-  // Everyone else may crawl everything.
+  // One group, for everyone: no crawler is singled out, AI training included.
+  expect(robots.match(/^User-agent: .+$/gm)).toEqual(['User-agent: *']);
   expect(robots).toMatch(/User-agent: \*\nAllow: \/\n/);
-  // Only directives Lighthouse's robots.txt audit accepts, or the SEO score drops.
+  // Only directives Lighthouse's robots.txt audit accepts, or the SEO score drops. No disallow.
   const directives = robots
     .split('\n')
     .filter((line) => line.trim() && !line.startsWith('#'))
     .map((line) => line.split(':')[0]?.trim().toLowerCase());
-  expect(new Set(directives)).toEqual(new Set(['user-agent', 'allow', 'disallow', 'sitemap']));
-  for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended']) {
-    expect(robots).toMatch(
-      new RegExp(`User-agent: ${bot}\\n(?:User-agent: [^\\n]+\\n)*Disallow: /\\n`),
-    );
-  }
-  // Search engines and AI search crawlers aren't singled out.
-  expect(robots).not.toMatch(
-    /User-agent: (Googlebot|Bingbot|OAI-SearchBot|PerplexityBot|Claude-SearchBot)\b/,
-  );
+  expect(new Set(directives)).toEqual(new Set(['user-agent', 'allow', 'sitemap']));
   expect(robots).toContain('Sitemap: https://www.harrisonjennings.au/sitemap-index.xml');
 });
