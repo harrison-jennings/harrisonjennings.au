@@ -249,11 +249,19 @@ for (const theme of ['dark', 'light'] as const) {
     await useTheme(page, theme);
     await page.goto('/');
     await expect(banner(page)).toBeVisible();
-    const scan = () =>
-      new AxeBuilder({ page })
+    const consent = '[data-consent-banner], [data-consent-dialog]';
+    const scan = async () => {
+      // Both fade in, and text that's still part transparent measures below its real contrast.
+      await page.evaluate(async (selector) => {
+        const parts = [...document.querySelectorAll(selector)];
+        const running = parts.flatMap((part) => part.getAnimations({ subtree: true }));
+        await Promise.allSettled(running.map((animation) => animation.finished));
+      }, consent);
+      return new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .include('[data-consent-banner], [data-consent-dialog]')
+        .include(consent)
         .analyze();
+    };
     expect((await scan()).violations.map((v) => v.id)).toEqual([]);
     await banner(page).getByRole('button', { name: 'manage preferences' }).click();
     await dialog(page).getByRole('button', { name: 'advertising', exact: true }).click();
