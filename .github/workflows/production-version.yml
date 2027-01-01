@@ -58,7 +58,8 @@ jobs:
             exit 1
           fi
 
-      # main: the deployed version's own address. A manual run on another branch: that branch's preview
+      # main: the deployed version's own address, and nothing else: main has no branch preview, so without
+      # a Version ID there's nothing to test. A manual run on another branch: that branch's preview
       # (Cloudflare reports a Version ID for production builds only).
       - name: Find the version's preview address
         id: version
@@ -69,9 +70,16 @@ jobs:
           # Passed as data, never pasted into the script: branch names can contain anything.
           BRANCH: ${{ inputs.branch }}
         run: |
-          url=$(bash scripts/version-url.sh "$SHA" || bash scripts/preview-url.sh "$BRANCH")
+          if [ "$BRANCH" = main ]; then
+            if ! url=$(bash scripts/version-url.sh "$SHA"); then
+              echo "::error::No Version ID found for $WORKER at $SHA, so its deployed version can't be tested"
+              exit 1
+            fi
+          else
+            url=$(bash scripts/preview-url.sh "$BRANCH")
+          fi
           if [ -z "$url" ]; then
-            echo "::error::No preview address for $WORKER at $SHA"
+            echo "::error::No preview address for $WORKER on $BRANCH"
             exit 1
           fi
           echo "Testing $url"
