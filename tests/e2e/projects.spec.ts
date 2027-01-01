@@ -10,10 +10,10 @@ test.describe('the projects page', () => {
     await expect(page.locator('h1')).toHaveText('projects');
     const first = page.locator('.pj').first();
     await expect(first.locator('.pj__n')).toHaveText('01');
-    await expect(first.locator('h2')).toHaveText('leadlens');
-    await expect(first.locator('.pj__facts')).toContainText('VS Code extension');
+    await expect(first.locator('h2')).toHaveText('infrared');
+    await expect(first.locator('.pj__facts')).toContainText('stack monitoring');
     await expect(first.locator('.pj__facts')).toContainText('2026');
-    await expect(first.getByRole('link', { name: /leadlens\.harrisonjennings\.au/ })).toBeVisible();
+    await expect(first.getByRole('link', { name: /infrared\.harrisonjennings\.au/ })).toBeVisible();
   });
 
   test('the screenshot is a still frame, not a link', async ({ page }) => {
