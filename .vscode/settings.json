@@ -3,5 +3,6 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[astro]": { "editor.defaultFormatter": "astro-build.astro-vscode" },
   "files.associations": { "wrangler.jsonc": "jsonc" },
-  "search.exclude": { "dist": true, ".astro": true, "package-lock.json": true }
+  "search.exclude": { "dist": true, ".astro": true, "package-lock.json": true },
+  "frontMatter.dashboard.openOnStart": false
 }
